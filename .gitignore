@@ -1,0 +1,26 @@
+# Dependencies & build outputs
+node_modules/
+web/node_modules/
+web/dist/
+dist-packages/
+
+# Private local songs (never commit copyrighted personal songs)
+private-songs/
+
+# Superpowers execution scratch
+.superpowers/
+
+# Android build outputs
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/app/src/main/assets/www/
+
+# Tauri / Rust build outputs
+src-tauri/target/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+*.log
