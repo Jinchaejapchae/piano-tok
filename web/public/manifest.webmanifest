@@ -1,0 +1,25 @@
+{
+  "name": "피아노톡 (PianoTok)",
+  "short_name": "피아노톡",
+  "description": "초등학생을 위한 도레미 기초부터 양손 합주까지 즐거운 피아노 연습 앱",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#FFFDF8",
+  "theme_color": "#FF7A90",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
