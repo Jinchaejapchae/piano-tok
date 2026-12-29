@@ -157,7 +157,29 @@ export function mountQuizView(container: HTMLElement, audio: AudioBackend): () =
   renderControls();
   configure();
 
+  const onResize = () => {
+    sheet.resize();
+    keyboard.configure({
+      range: QUIZ_POOLS[level].range,
+      twoHandSong: false,
+      layoutOverride: 'single',
+      showSolfege: true,
+      showRainbowColors: true,
+      viewportWidth: kbEl.clientWidth || window.innerWidth,
+    });
+  };
+  window.addEventListener('resize', onResize);
+
+  let rafId = 0;
+  const loop = (now: number) => {
+    sheet.render(null, { showSolfege: false, showFingers: false, showRainbowColors: true }, now);
+    rafId = requestAnimationFrame(loop);
+  };
+  rafId = requestAnimationFrame(loop);
+
   return () => {
+    cancelAnimationFrame(rafId);
+    window.removeEventListener('resize', onResize);
     keyboard.destroy();
     sheet.destroy();
     audio.stopAll();

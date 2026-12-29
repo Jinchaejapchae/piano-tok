@@ -7,6 +7,7 @@ import { SheetRenderer } from '../notation/sheetRenderer';
 import type { PianoTokStore } from '../storage/store';
 import type { InteractiveLesson, Song } from '../types/music';
 import type { HandMode, PracticeMode, VoicePreset } from '../types/progress';
+import { escapeHtml } from './escapeHtml';
 
 export interface PracticeViewProps {
   song: Song;
@@ -39,7 +40,7 @@ export function mountPracticeView(container: HTMLElement, props: PracticeViewPro
         <div class="practice-title-group">
           <button class="btn-secondary" id="pt-back">← 홈</button>
           <div>
-            <strong class="font-title" style="font-size:1.05rem">${lesson ? lesson.title : song.title}</strong>
+            <strong class="font-title" style="font-size:1.05rem">${escapeHtml(lesson ? lesson.title : song.title)}</strong>
             <span class="badge-soft" style="margin-left:6px">${song.stage}단계</span>
           </div>
         </div>
@@ -331,7 +332,7 @@ export function mountPracticeView(container: HTMLElement, props: PracticeViewPro
     modalEl.className = 'modal-backdrop';
     modalEl.innerHTML = `
       <div class="modal-card">
-        <h2 style="margin:0">${song.title} 완주!</h2>
+        <h2 style="margin:0">${escapeHtml(song.title)} 완주!</h2>
         <div class="modal-stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
         <p style="margin:0 0 18px;color:var(--text-soft)">${cheers}<br/>정확도 ${snap.accuracy}% · 오늘 연습 도장 적립!</p>
         <div style="display:flex;gap:10px;justify-content:center">

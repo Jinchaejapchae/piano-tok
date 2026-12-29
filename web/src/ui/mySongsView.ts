@@ -3,6 +3,7 @@ import { parseSolfegeToSong } from '../parsers/solfegeParser';
 import { exportSongsToJson, importSongsFromJson } from '../parsers/songJson';
 import type { PianoTokStore } from '../storage/store';
 import type { KeySignature, Song, TimeSignature } from '../types/music';
+import { escapeHtml } from './escapeHtml';
 
 export interface MySongsViewProps {
   store: PianoTokStore;
@@ -102,7 +103,7 @@ export function renderMySongsView(container: HTMLElement, props: MySongsViewProp
     loadedMidiBuffer = await file.arrayBuffer();
     const info = inspectMidi(loadedMidiBuffer);
     if (!info.ok) {
-      midiMsg.innerHTML = `<div class="error-box">${info.error}</div>`;
+      midiMsg.innerHTML = `<div class="error-box">${escapeHtml(info.error)}</div>`;
       midiSaveBtn.disabled = true;
       return;
     }
@@ -121,7 +122,7 @@ export function renderMySongsView(container: HTMLElement, props: MySongsViewProp
       splitMidi: Number(midiSplit.value),
     });
     if (!res.ok) {
-      midiMsg.innerHTML = `<div class="error-box">${res.error}</div>`;
+      midiMsg.innerHTML = `<div class="error-box">${escapeHtml(res.error)}</div>`;
       return;
     }
     store.saveCustomSong(res.song);
@@ -146,7 +147,7 @@ export function renderMySongsView(container: HTMLElement, props: MySongsViewProp
       keySignature: solKey.value as KeySignature,
     });
     if (!res.ok) {
-      solMsg.innerHTML = `<div class="error-box">${res.error}</div>`;
+      solMsg.innerHTML = `<div class="error-box">${escapeHtml(res.error)}</div>`;
       return;
     }
     store.saveCustomSong(res.song);
@@ -177,7 +178,7 @@ export function renderMySongsView(container: HTMLElement, props: MySongsViewProp
     const text = await file.text();
     const res = importSongsFromJson(text);
     if (!res.ok) {
-      backupMsg.innerHTML = `<div class="error-box">${res.error}</div>`;
+      backupMsg.innerHTML = `<div class="error-box">${escapeHtml(res.error)}</div>`;
       return;
     }
     for (const song of res.songs) {
@@ -197,7 +198,7 @@ export function renderMySongsView(container: HTMLElement, props: MySongsViewProp
       card.className = 'song-card';
       card.innerHTML = `
         <div>
-          <h4>${song.title}</h4>
+          <h4>${escapeHtml(song.title)}</h4>
           <p>${song.notes.length}개 음표 · ${song.clefMode === 'grand' ? '양손' : '오른손'}</p>
         </div>
         <div style="display:flex;gap:8px;justify-content:space-between">

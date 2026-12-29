@@ -103,7 +103,7 @@ export class WebAudioPianoSynth implements AudioBackend {
 
   async unlock(): Promise<void> {
     const ctx = this.ensureContext();
-    if (ctx && ctx.state === 'suspended') {
+    if (ctx && ctx.state !== 'running') {
       try {
         await ctx.resume();
       } catch {
@@ -144,7 +144,7 @@ export class WebAudioPianoSynth implements AudioBackend {
   noteOn(midi: number, velocity = 0.85, voiceId?: string): void {
     const ctx = this.ensureContext();
     if (!ctx || !this.masterGain) return;
-    if (ctx.state === 'suspended') {
+    if (ctx.state !== 'running') {
       void ctx.resume().catch(() => {});
     }
 
@@ -239,7 +239,7 @@ export class WebAudioPianoSynth implements AudioBackend {
   playMetronome(accent: boolean): void {
     const ctx = this.ensureContext();
     if (!ctx || !this.masterGain) return;
-    if (ctx.state === 'suspended') {
+    if (ctx.state !== 'running') {
       void ctx.resume().catch(() => {});
     }
     const now = ctx.currentTime;
@@ -259,6 +259,9 @@ export class WebAudioPianoSynth implements AudioBackend {
   playFeedback(kind: 'sparkle' | 'complete'): void {
     const ctx = this.ensureContext();
     if (!ctx || !this.masterGain) return;
+    if (ctx.state !== 'running') {
+      void ctx.resume().catch(() => {});
+    }
     const notes = kind === 'sparkle' ? [76, 81] : [60, 64, 67, 72];
     const now = ctx.currentTime;
     notes.forEach((midi, idx) => {

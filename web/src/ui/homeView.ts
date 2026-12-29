@@ -1,6 +1,7 @@
 import { BUILTIN_LESSONS } from '../data/lessons';
 import type { InteractiveLesson, Song, StageNumber } from '../types/music';
 import type { SongProgress } from '../types/progress';
+import { escapeHtml } from './escapeHtml';
 
 const STAGE_META: Record<StageNumber, { label: string; desc: string }> = {
   1: { label: '1단계 · 도레미 첫걸음', desc: '오른손 5음 자리와 첫 동요' },
@@ -73,8 +74,8 @@ export function renderHomeView(container: HTMLElement, props: HomeViewProps): vo
     lessonEl.innerHTML = `
       <div>
         <span class="badge-soft">✨ 인터랙티브 기초 레슨</span>
-        <h3>${stageLesson.title}</h3>
-        <p>${stageLesson.subtitle}</p>
+        <h3>${escapeHtml(stageLesson.title)}</h3>
+        <p>${escapeHtml(stageLesson.subtitle)}</p>
       </div>
       <button class="btn-primary">레슨 시작</button>
     `;
@@ -93,14 +94,14 @@ export function renderHomeView(container: HTMLElement, props: HomeViewProps): vo
     card.innerHTML = `
       <div>
         <div class="song-meta">
-          <span class="badge-soft">${handTag} · ${song.timeSignature}</span>
+          <span class="badge-soft">${handTag} · ${escapeHtml(song.timeSignature)}</span>
           <span class="stars">${renderStars(prog?.bestStars ?? 0)}</span>
         </div>
-        <h4 style="margin-top:8px">${song.title}</h4>
-        <p>${song.subtitle}</p>
+        <h4 style="margin-top:8px">${escapeHtml(song.title)}</h4>
+        <p>${escapeHtml(song.subtitle)}</p>
       </div>
       <div class="song-meta">
-        <span style="color:var(--text-soft)">${song.composer ?? ''}</span>
+        <span style="color:var(--text-soft)">${escapeHtml(song.composer ?? '')}</span>
         <span style="color:var(--accent-r);font-family:'Jua',sans-serif">연습하기 →</span>
       </div>
     `;
@@ -128,8 +129,8 @@ export function renderHomeView(container: HTMLElement, props: HomeViewProps): vo
             <span class="badge-soft">우리 집 노래</span>
             <span class="stars">${renderStars(prog?.bestStars ?? 0)}</span>
           </div>
-          <h4 style="margin-top:8px">${song.title}</h4>
-          <p>${song.subtitle}</p>
+          <h4 style="margin-top:8px">${escapeHtml(song.title)}</h4>
+          <p>${escapeHtml(song.subtitle)}</p>
         </div>
         <div class="song-meta">
           <span style="color:var(--text-soft)">${song.notes.length}개 음표</span>

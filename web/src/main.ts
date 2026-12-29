@@ -136,13 +136,13 @@ function renderApp(): void {
   }
 }
 
-// Unlock Web Audio on first user pointer gesture (required on iOS Safari)
+// Unlock/resume Web Audio on pointer gestures (handles iOS Safari suspended & interrupted states)
 window.addEventListener(
   'pointerdown',
   () => {
     void audio.unlock();
   },
-  { once: true }
+  { passive: true }
 );
 
 // Register offline PWA Service Worker on HTTPS/localhost

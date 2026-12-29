@@ -83,12 +83,12 @@ function parseHandLine(
 
     if (tok.startsWith('(') && tok.endsWith(')')) {
       const inner = tok.slice(1, -1).trim();
-      // Support both "(도레)" and "(도 레)"
+      // Support both "(도레)" and "(도 레)" while rejecting unknown characters
       const subTokens = inner.includes(' ')
         ? inner.split(/\s+/).filter(Boolean)
         : (inner.match(/(?:도|레|미|파|솔|라|시)(?:[#♯b♭]?[2-6]?[#♯b♭]?)/g) ?? []);
 
-      if (subTokens.length === 0) {
+      if (subTokens.length === 0 || (!inner.includes(' ') && subTokens.join('') !== inner)) {
         return { ok: false, error: `괄호 안의 계이름 "${tok}"을 이해할 수 없어요.`, token: tok };
       }
       const eachDur = subTokens.length === 2 ? 0.5 : 1 / subTokens.length;
