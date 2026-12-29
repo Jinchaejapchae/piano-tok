@@ -1,0 +1,18 @@
+[package]
+name = "pianotok"
+version = "1.0.0"
+description = "피아노톡 (PianoTok) — 초등학생을 위한 피아노 연습 앱"
+authors = ["PianoTok"]
+edition = "2021"
+
+[lib]
+name = "pianotok_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
