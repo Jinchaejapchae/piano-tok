@@ -56,6 +56,8 @@ export interface Song {
   clefMode: ClefMode;
   keyboardRange: KeyboardRange;
   notes: NoteEvent[];
+  driveFileId?: string;
+  driveUpdatedAt?: string;
 }
 
 export interface LessonStep {

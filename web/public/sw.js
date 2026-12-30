@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pianotok-v2';
+const CACHE_NAME = 'pianotok-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -28,6 +28,10 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const reqUrl = new URL(event.request.url);
+  // Never intercept cross-origin Google Apps Script / Drive sync requests
+  if (reqUrl.origin !== self.location.origin) return;
+
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
@@ -39,7 +43,7 @@ self.addEventListener('fetch', (event) => {
           }
           return resp;
         })
-        .catch(() => caches.match('./index.html'));
+        .catch(() => (event.request.mode === 'navigate' ? caches.match('./index.html') : Response.error()));
     })
   );
 });

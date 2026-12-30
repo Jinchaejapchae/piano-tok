@@ -1,5 +1,5 @@
 import type { Song } from '../types/music';
-import type { AppSettings, SongProgress, StampRecord } from '../types/progress';
+import type { AppSettings, DriveSyncConfig, SongProgress, StampRecord } from '../types/progress';
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -11,6 +11,7 @@ const KEY_SETTINGS = 'pianotok:v1:settings';
 const KEY_PROGRESS = 'pianotok:v1:progress';
 const KEY_STAMPS = 'pianotok:v1:stamps';
 const KEY_CUSTOM_SONGS = 'pianotok:v1:custom-songs';
+const KEY_DRIVE_CONFIG = 'pianotok:v1:drive-config';
 
 const STICKERS = ['star', 'cat', 'ribbon', 'music', 'heart', 'crown', 'flower'];
 
@@ -141,5 +142,25 @@ export class PianoTokStore {
     const list = this.getCustomSongs().filter((s) => s.id !== songId);
     this.writeJson(KEY_CUSTOM_SONGS, list);
     return list;
+  }
+
+  replaceCustomSongs(songs: Song[]): Song[] {
+    this.writeJson(KEY_CUSTOM_SONGS, songs);
+    return songs;
+  }
+
+  getDriveConfig(): DriveSyncConfig {
+    return {
+      endpointUrl: '',
+      secret: '',
+      autoSyncOnStart: true,
+      ...this.readJson<Partial<DriveSyncConfig>>(KEY_DRIVE_CONFIG, {}),
+    };
+  }
+
+  saveDriveConfig(next: Partial<DriveSyncConfig>): DriveSyncConfig {
+    const merged = { ...this.getDriveConfig(), ...next };
+    this.writeJson(KEY_DRIVE_CONFIG, merged);
+    return merged;
   }
 }

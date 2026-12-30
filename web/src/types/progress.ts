@@ -28,3 +28,10 @@ export interface StampRecord {
   songsCompleted: number;
   stickerId: string;
 }
+
+export interface DriveSyncConfig {
+  endpointUrl: string;
+  secret: string;
+  autoSyncOnStart: boolean;
+  lastSyncedAt?: string;
+}
