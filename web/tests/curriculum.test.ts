@@ -22,7 +22,7 @@ describe('4-stage curriculum & copyright safety', () => {
   it('provides at least 24 copyright-safe built-in songs across all 4 stages', () => {
     expect(BUILTIN_SONGS.length).toBeGreaterThanOrEqual(24);
     const ids = new Set<string>();
-    const countsByStage: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    const countsByStage: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
 
     for (const song of BUILTIN_SONGS) {
       expect(ids.has(song.id)).toBe(false);
@@ -51,6 +51,7 @@ describe('4-stage curriculum & copyright safety', () => {
     expect(countsByStage[2]).toBeGreaterThanOrEqual(5);
     expect(countsByStage[3]).toBeGreaterThanOrEqual(5);
     expect(countsByStage[4]).toBeGreaterThanOrEqual(5);
+    expect(countsByStage[5]).toBeGreaterThanOrEqual(8);
   });
 
   it('uses grand staff + both hands for stage 4 and accurate enharmonic spellings', () => {

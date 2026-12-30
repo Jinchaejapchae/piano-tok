@@ -349,17 +349,52 @@ h1, h2, h3, .font-title, button, .badge {
   border-color: var(--accent-l);
 }
 
+.practice-visuals {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 56%;
+  min-height: 180px;
+  width: 100%;
+  overflow: hidden;
+}
+
 .sheet-stage {
   position: relative;
-  flex: 1 1 44%;
-  min-height: 150px;
+  flex: 0.72 1 0;
+  min-height: 105px;
   width: 100%;
   border-bottom: 2px solid var(--border);
   background: #FFFDF8;
   overflow: hidden;
 }
 
-.sheet-canvas {
+.practice-visuals.mode-sheet .sheet-stage {
+  flex: 1 1 100%;
+}
+
+.practice-visuals.mode-waterfall .sheet-stage {
+  display: none;
+}
+
+.waterfall-stage {
+  position: relative;
+  flex: 1.35 1 0;
+  min-height: 115px;
+  width: 100%;
+  background: #1F1830;
+  overflow: hidden;
+}
+
+.practice-visuals.mode-sheet .waterfall-stage {
+  display: none;
+}
+
+.practice-visuals.mode-waterfall .waterfall-stage {
+  flex: 1 1 100%;
+}
+
+.sheet-canvas,
+.waterfall-canvas {
   width: 100%;
   height: 100%;
   display: block;
@@ -400,10 +435,10 @@ h1, h2, h3, .font-title, button, .badge {
 
 /* Piano Keyboard */
 .keyboard-stage {
-  flex: 1 1 45%;
-  min-height: 150px;
-  padding: 8px 10px 10px;
-  background: linear-gradient(180deg, #F4EDF9 0%, #EAE0F2 100%);
+  flex: 0.78 1 36%;
+  min-height: 132px;
+  padding: 0 0 6px;
+  background: linear-gradient(180deg, #2C2142 0%, #EAE0F2 12%, #EAE0F2 100%);
   display: flex;
   flex-direction: column;
 }
@@ -448,7 +483,7 @@ h1, h2, h3, .font-title, button, .badge {
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  transition: transform 0.05s ease, background 0.08s ease;
+  transition: transform 0.05s ease, background 0.06s ease, box-shadow 0.06s ease;
 }
 
 .pt-key-white {
@@ -456,14 +491,33 @@ h1, h2, h3, .font-title, button, .badge {
   background: linear-gradient(180deg, #FFFFFF 0%, #FAF7FC 100%);
   border: 1.5px solid #D6CBE0;
   border-radius: 0 0 12px 12px;
-  padding-bottom: 10px;
+  padding-bottom: 8px;
   box-shadow: inset 0 -4px 0 #EFE7F5;
 }
 
 .pt-key-white.is-pressed {
-  background: #FFE7EE;
-  transform: translateY(2px);
-  box-shadow: inset 0 -1px 0 #F4B9C6;
+  background: linear-gradient(180deg, #FFD6E2 0%, #FFADC2 100%);
+  transform: translateY(3px);
+  box-shadow: inset 0 -1px 0 #F48BA6, 0 0 18px rgba(255, 122, 144, 0.7);
+}
+
+.pt-key-white.is-auto-r {
+  background: linear-gradient(180deg, #FF9BB0 0%, #FF6B8B 100%);
+  border-color: #FF4D73;
+  transform: translateY(4px);
+  box-shadow: inset 0 -1px 0 #D93A5C, 0 0 22px rgba(255, 107, 139, 0.85);
+}
+
+.pt-key-white.is-auto-l {
+  background: linear-gradient(180deg, #8FD4FA 0%, #38B6FF 100%);
+  border-color: #1A9AE6;
+  transform: translateY(4px);
+  box-shadow: inset 0 -1px 0 #1679B8, 0 0 22px rgba(56, 182, 255, 0.85);
+}
+
+.pt-key-white.is-auto-r .pt-key-label,
+.pt-key-white.is-auto-l .pt-key-label {
+  color: #FFFFFF;
 }
 
 .pt-key-black {
@@ -478,32 +532,45 @@ h1, h2, h3, .font-title, button, .badge {
 }
 
 .pt-key-black.is-pressed {
-  background: linear-gradient(180deg, #6E5870 0%, #443446 100%);
-  transform: translateY(2px);
+  background: linear-gradient(180deg, #FF8BA3 0%, #D94862 100%);
+  transform: translateY(3px);
+  box-shadow: 0 0 18px rgba(255, 122, 144, 0.8);
+}
+
+.pt-key-black.is-auto-r {
+  background: linear-gradient(180deg, #FF7A90 0%, #E03558 100%);
+  transform: translateY(4px);
+  box-shadow: 0 0 22px rgba(255, 107, 139, 0.95);
+}
+
+.pt-key-black.is-auto-l {
+  background: linear-gradient(180deg, #56B4E9 0%, #1782C4 100%);
+  transform: translateY(4px);
+  box-shadow: 0 0 22px rgba(56, 182, 255, 0.95);
 }
 
 .pt-key-color-bar {
   width: 62%;
-  height: 7px;
+  height: 6px;
   border-radius: 999px;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 
 .pt-key-label {
   font-family: 'Gowun Dodum', sans-serif;
   font-weight: 700;
-  font-size: clamp(0.74rem, 1.4vw, 0.96rem);
+  font-size: clamp(0.66rem, 1.2vw, 0.92rem);
   color: var(--text);
 }
 
 .pt-key-finger {
   position: absolute;
-  top: 66%;
+  top: 64%;
   font-family: 'Jua', sans-serif;
-  font-size: 0.92rem;
-  min-width: 24px;
-  height: 24px;
-  line-height: 24px;
+  font-size: 0.9rem;
+  min-width: 22px;
+  height: 22px;
+  line-height: 22px;
   text-align: center;
   border-radius: 999px;
   pointer-events: none;

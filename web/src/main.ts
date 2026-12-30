@@ -4,6 +4,7 @@ import { loadBundledPrivateSongs } from './data/privateLoader';
 import { BUILTIN_SONGS } from './data/songs';
 import { PianoTokStore } from './storage/store';
 import type { InteractiveLesson, Song, StageNumber } from './types/music';
+import type { PracticeMode } from './types/progress';
 import { mountFreePlayView } from './ui/freePlayView';
 import { renderHomeView } from './ui/homeView';
 import { renderMySongsView } from './ui/mySongsView';
@@ -18,7 +19,7 @@ const store = new PianoTokStore();
 
 let activeTab: TabId = 'home';
 let selectedStage: StageNumber = 1;
-let activePractice: { song: Song; lesson?: InteractiveLesson } | null = null;
+let activePractice: { song: Song; lesson?: InteractiveLesson; initialMode?: PracticeMode } | null = null;
 let unmountView: (() => void) | null = null;
 
 function getAllSongs(): Song[] {
@@ -48,6 +49,7 @@ function renderApp(): void {
     unmountView = mountPracticeView(root, {
       song: activePractice.song,
       lesson: activePractice.lesson,
+      initialMode: activePractice.initialMode,
       audio,
       store,
       onExit: () => {
@@ -108,8 +110,8 @@ function renderApp(): void {
         selectedStage = st;
         renderApp();
       },
-      onStartSong: (song) => {
-        activePractice = { song };
+      onStartSong: (song, initialMode) => {
+        activePractice = { song, initialMode };
         renderApp();
       },
       onStartLesson: (lesson) => {

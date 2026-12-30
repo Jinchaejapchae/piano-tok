@@ -2,6 +2,7 @@ export type PracticeMode = 'wait' | 'rhythm' | 'listen';
 export type HandMode = 'both' | 'R' | 'L';
 export type VoicePreset = 'piano' | 'musicbox' | 'epiano';
 export type KeyboardLayoutOverride = 'auto' | 'single' | 'dual';
+export type PracticeViewMode = 'both' | 'waterfall' | 'sheet';
 
 export interface AppSettings {
   showSolfege: boolean;
@@ -11,6 +12,7 @@ export interface AppSettings {
   metronomeEnabled: boolean;
   tempoScale: number;
   keyboardLayout: KeyboardLayoutOverride;
+  viewMode: PracticeViewMode;
 }
 
 export interface SongProgress {

@@ -1,3 +1,4 @@
+import { STAGE5_MASTER_SONGS } from './masterSongs';
 import type { Finger, Hand, NoteEvent, NoteSpelling, Song } from '../types/music';
 
 type TokenSpec =
@@ -788,4 +789,5 @@ export const BUILTIN_SONGS: Song[] = [
       ])
     ),
   },
+  ...STAGE5_MASTER_SONGS,
 ];

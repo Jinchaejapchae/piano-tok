@@ -19,6 +19,12 @@ export interface JudgmentResult {
   advancedStep: boolean;
 }
 
+export interface AutoPressedNote {
+  midi: number;
+  hand: 'R' | 'L';
+  noteId: string;
+}
+
 export interface EngineSnapshot {
   song: Song | null;
   mode: PracticeMode;
@@ -32,8 +38,12 @@ export interface EngineSnapshot {
   totalSteps: number;
   countInRemaining: number;
   targetNotes: NoteEvent[];
+  activeAutoNotes: AutoPressedNote[];
   matchedInStepIds: string[];
   completedNoteIds: Set<string>;
+  combo: number;
+  maxCombo: number;
+  lastRating: '' | '완벽해요! ✨' | '좋아요! 🎵' | '한 번 더! 💛';
   accuracy: number;
   stars: 0 | 1 | 2 | 3;
 }
@@ -80,6 +90,9 @@ export class PracticeEngine {
   private totalPlayableNotes = 0;
   private hitCount = 0;
   private wrongCount = 0;
+  private combo = 0;
+  private maxCombo = 0;
+  private lastRating: '' | '완벽해요! ✨' | '좋아요! 🎵' | '한 번 더! 💛' = '';
 
   constructor(audio: AudioBackend) {
     this.audio = audio;
@@ -147,6 +160,9 @@ export class PracticeEngine {
     this.playedBackingSteps.clear();
     this.hitCount = 0;
     this.wrongCount = 0;
+    this.combo = 0;
+    this.maxCombo = 0;
+    this.lastRating = '';
   }
 
   private computeAccuracyAndStars(): { accuracy: number; stars: 0 | 1 | 2 | 3 } {
@@ -213,6 +229,8 @@ export class PracticeEngine {
           return { outcome: 'partial', matchedNoteIds: [], advancedStep: false };
         }
         this.wrongCount += 1;
+        this.combo = 0;
+        this.lastRating = '한 번 더! 💛';
         return { outcome: 'wrong', matchedNoteIds: [], advancedStep: false };
       }
 
@@ -226,6 +244,9 @@ export class PracticeEngine {
       const ids = targets.map((n) => n.id);
       for (const id of ids) this.completedNoteIds.add(id);
       this.hitCount += ids.length;
+      this.combo += 1;
+      if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+      this.lastRating = '완벽해요! ✨';
       this.pendingChordHits.clear();
       this.playBackingForStepIndex(stepIdx);
 
@@ -270,12 +291,17 @@ export class PracticeEngine {
 
     if (!bestNote) {
       this.wrongCount += 1;
+      this.combo = 0;
+      this.lastRating = '한 번 더! 💛';
       return { outcome: 'wrong', matchedNoteIds: [], advancedStep: false };
     }
 
     this.completedNoteIds.add(bestNote.id);
     this.hitCount += 1;
+    this.combo += 1;
+    if (this.combo > this.maxCombo) this.maxCombo = this.combo;
     const outcome = bestDeltaMs <= RHYTHM_PERFECT_MS ? 'perfect' : 'good';
+    this.lastRating = outcome === 'perfect' ? '완벽해요! ✨' : '좋아요! 🎵';
     return { outcome, matchedNoteIds: [bestNote.id], advancedStep: false };
   }
 
@@ -349,6 +375,32 @@ export class PracticeEngine {
     return this.getSnapshot();
   }
 
+  private computeActiveAutoNotes(): AutoPressedNote[] {
+    if (!this.song || !this.running || this.completed) return [];
+    if (this.mode === 'listen') {
+      const out: AutoPressedNote[] = [];
+      for (const n of this.song.notes) {
+        const end = n.beat + Math.max(0.2, n.duration * 0.92);
+        if (this.currentBeat >= n.beat - 0.02 && this.currentBeat < end) {
+          out.push({ midi: n.midi, hand: n.hand, noteId: n.id });
+        }
+      }
+      return out;
+    }
+    if (this.mode === 'rhythm' && this.countInRemaining === 0 && this.handMode !== 'both') {
+      const out: AutoPressedNote[] = [];
+      for (const n of this.song.notes) {
+        if (n.hand === this.handMode) continue;
+        const end = n.beat + Math.max(0.2, n.duration * 0.92);
+        if (this.currentBeat >= n.beat - 0.02 && this.currentBeat < end) {
+          out.push({ midi: n.midi, hand: n.hand, noteId: n.id });
+        }
+      }
+      return out;
+    }
+    return [];
+  }
+
   getSnapshot(): EngineSnapshot {
     const stepIdx = this.playableStepIndices[this.playableCursor];
     const targetNotes =
@@ -368,8 +420,12 @@ export class PracticeEngine {
       totalSteps: this.playableStepIndices.length,
       countInRemaining: this.countInRemaining,
       targetNotes,
+      activeAutoNotes: this.computeActiveAutoNotes(),
       matchedInStepIds: Array.from(this.pendingChordHits.keys()),
       completedNoteIds: this.completedNoteIds,
+      combo: this.combo,
+      maxCombo: this.maxCombo,
+      lastRating: this.lastRating,
       accuracy,
       stars,
     };

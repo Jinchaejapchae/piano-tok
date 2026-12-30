@@ -169,11 +169,29 @@ export class PianoKeyboard {
     }
   }
 
+  getRange(): KeyboardRange {
+    return this.config?.range ?? { startMidi: 48, endMidi: 72 };
+  }
+
   setPressed(midi: number, active: boolean): void {
     const els = this.keyElements.get(midi);
     if (!els) return;
     for (const el of els) {
       el.classList.toggle('is-pressed', active);
+    }
+  }
+
+  setAutoPressed(notes: Array<{ midi: number; hand: Hand }>): void {
+    const activeByMidi = new Map<number, Hand>();
+    for (const n of notes) {
+      activeByMidi.set(n.midi, n.hand);
+    }
+    for (const [midi, els] of this.keyElements) {
+      const hand = activeByMidi.get(midi);
+      for (const el of els) {
+        el.classList.toggle('is-auto-r', hand === 'R');
+        el.classList.toggle('is-auto-l', hand === 'L');
+      }
     }
   }
 

@@ -88,7 +88,7 @@ export function normalizeImportedSong(raw: unknown): Song | null {
   const bpm =
     typeof s.bpm === 'number' && Number.isFinite(s.bpm) ? Math.max(55, Math.min(160, Math.round(s.bpm))) : 96;
   const stage: StageNumber =
-    typeof s.stage === 'number' && [1, 2, 3, 4].includes(s.stage)
+    typeof s.stage === 'number' && [1, 2, 3, 4, 5].includes(s.stage)
       ? (s.stage as StageNumber)
       : hasLH
         ? 4

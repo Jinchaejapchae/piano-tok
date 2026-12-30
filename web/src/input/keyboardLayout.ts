@@ -44,6 +44,46 @@ export function buildKeys(startMidi: number, endMidi: number): KeySpec[] {
   return keys;
 }
 
+export interface KeyGeometry {
+  midi: number;
+  isBlack: boolean;
+  leftPct: number;
+  widthPct: number;
+  koreanName: string;
+  colorHex: string;
+}
+
+export function computeKeyGeometryMap(startMidi: number, endMidi: number): Map<number, KeyGeometry> {
+  const keys = buildKeys(startMidi, endMidi);
+  const whiteCount = Math.max(1, keys.filter((k) => !k.isBlack).length);
+  const whitePct = 100 / whiteCount;
+  const blackPct = whitePct * 0.62;
+  const map = new Map<number, KeyGeometry>();
+
+  for (const k of keys) {
+    if (!k.isBlack) {
+      map.set(k.midi, {
+        midi: k.midi,
+        isBlack: false,
+        leftPct: k.whiteIndex * whitePct,
+        widthPct: whitePct,
+        koreanName: k.koreanName,
+        colorHex: k.colorHex,
+      });
+    } else {
+      map.set(k.midi, {
+        midi: k.midi,
+        isBlack: true,
+        leftPct: (k.whiteIndex + 1) * whitePct - blackPct / 2,
+        widthPct: blackPct,
+        koreanName: k.koreanName,
+        colorHex: k.colorHex,
+      });
+    }
+  }
+  return map;
+}
+
 export function chooseKeyboardMode(
   range: KeyboardRange,
   viewportWidthPx: number,

@@ -22,6 +22,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   metronomeEnabled: true,
   tempoScale: 0.85,
   keyboardLayout: 'auto',
+  viewMode: 'both',
 };
 
 function todayDateKey(): string {
