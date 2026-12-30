@@ -3,6 +3,7 @@ package com.pianotok.app;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -17,7 +18,9 @@ import android.webkit.WebViewClient;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 
 public class MainActivity extends Activity {
     private static final String ASSET_HOST = "appassets.androidplatform.net";
@@ -80,6 +83,20 @@ public class MainActivity extends Activity {
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri url = request.getUrl();
+                if (url != null && !ASSET_HOST.equals(url.getHost()) && "https".equalsIgnoreCase(url.getScheme())) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, url));
+                        return true;
+                    } catch (ActivityNotFoundException ignored) {
+                        return false;
+                    }
+                }
+                return false;
+            }
+
+            @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
                 if (url != null && ASSET_HOST.equals(url.getHost())) {
@@ -115,6 +132,7 @@ public class MainActivity extends Activity {
                 filePathCallback = callback;
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                 intent.setType("*/*");
                 try {
                     startActivityForResult(intent, FILE_CHOOSER_REQ);
@@ -135,9 +153,20 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == FILE_CHOOSER_REQ && filePathCallback != null) {
-            Uri[] result = (resultCode == RESULT_OK && data != null && data.getData() != null)
-                    ? new Uri[]{data.getData()}
-                    : null;
+            Uri[] result = null;
+            if (resultCode == RESULT_OK && data != null) {
+                ClipData clip = data.getClipData();
+                if (clip != null && clip.getItemCount() > 0) {
+                    List<Uri> uris = new ArrayList<>();
+                    for (int i = 0; i < clip.getItemCount(); i++) {
+                        Uri u = clip.getItemAt(i).getUri();
+                        if (u != null) uris.add(u);
+                    }
+                    result = uris.toArray(new Uri[0]);
+                } else if (data.getData() != null) {
+                    result = new Uri[]{data.getData()};
+                }
+            }
             filePathCallback.onReceiveValue(result);
             filePathCallback = null;
         }

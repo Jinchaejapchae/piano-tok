@@ -3,8 +3,10 @@ import { WebAudioPianoSynth } from './audio/webAudioSynth';
 import { loadBundledPrivateSongs } from './data/privateLoader';
 import { BUILTIN_SONGS } from './data/songs';
 import { PianoTokStore } from './storage/store';
+import { syncFromGoogleDrive } from './sync/driveSync';
 import type { InteractiveLesson, Song, StageNumber } from './types/music';
 import type { PracticeMode } from './types/progress';
+import { escapeHtml } from './ui/escapeHtml';
 import { mountFreePlayView } from './ui/freePlayView';
 import { renderHomeView } from './ui/homeView';
 import { renderMySongsView } from './ui/mySongsView';
@@ -21,6 +23,7 @@ let activeTab: TabId = 'home';
 let selectedStage: StageNumber = 1;
 let activePractice: { song: Song; lesson?: InteractiveLesson; initialMode?: PracticeMode } | null = null;
 let unmountView: (() => void) | null = null;
+let updateNotice: { label: string; actionLabel: string; onAction: () => void } | null = null;
 
 function getAllSongs(): Song[] {
   const bundledPrivate = loadBundledPrivateSongs();
@@ -34,6 +37,26 @@ function getAllSongs(): Song[] {
     }
   }
   return out;
+}
+
+function showAppUpdateNotice(info: { version: string; apkUrl?: string; windowsUrl?: string }): void {
+  const ua = navigator.userAgent || '';
+  const isAndroid = /Android/i.test(ua);
+  const isWindows = /Windows/i.test(ua);
+  const downloadUrl = isAndroid ? info.apkUrl : isWindows ? info.windowsUrl : undefined;
+
+  updateNotice = {
+    label: `✨ 피아노톡 새 버전 (v${info.version})이 올라왔어요!`,
+    actionLabel: downloadUrl ? '⬇ 새 버전 받기' : '🔄 지금 업데이트',
+    onAction: () => {
+      if (downloadUrl) {
+        window.open(downloadUrl, '_blank', 'noopener,noreferrer');
+      } else {
+        window.location.reload();
+      }
+    },
+  };
+  if (!activePractice) renderApp();
 }
 
 function renderApp(): void {
@@ -68,6 +91,17 @@ function renderApp(): void {
   const streak = store.getStreak();
   root.innerHTML = `
     <div class="app-shell">
+      ${
+        updateNotice
+          ? `<div class="update-banner" id="pt-update-banner">
+               <span>${escapeHtml(updateNotice.label)}</span>
+               <div style="display:flex;gap:6px">
+                 <button class="btn-primary" id="pt-upd-act" style="padding:5px 12px;font-size:0.86rem">${escapeHtml(updateNotice.actionLabel)}</button>
+                 <button class="btn-secondary" id="pt-upd-close" style="padding:5px 10px;font-size:0.82rem">닫기</button>
+               </div>
+             </div>`
+          : ''
+      }
       <nav class="top-nav">
         <div class="brand" id="pt-brand">
           <img class="brand-icon" src="./icons/icon.svg" alt="피아노톡" />
@@ -85,6 +119,12 @@ function renderApp(): void {
       <main id="pt-main" style="flex:1;display:flex;flex-direction:column;min-height:0"></main>
     </div>
   `;
+
+  root.querySelector('#pt-upd-act')?.addEventListener('click', () => updateNotice?.onAction());
+  root.querySelector('#pt-upd-close')?.addEventListener('click', () => {
+    updateNotice = null;
+    renderApp();
+  });
 
   root.querySelector('#pt-brand')?.addEventListener('click', () => {
     activeTab = 'home';
@@ -129,12 +169,43 @@ function renderApp(): void {
   } else if (activeTab === 'mysongs') {
     renderMySongsView(main, {
       store,
-      onPlaySong: (song) => {
-        activePractice = { song };
+      onPlaySong: (song, initialMode) => {
+        activePractice = { song, initialMode };
         renderApp();
       },
       onSongsChanged: () => {},
+      onAppUpdateFound: showAppUpdateNotice,
     });
+  }
+}
+
+// Auto-sync Google Drive songs & check app version in background on startup
+async function runStartupDriveSync(): Promise<void> {
+  const cfg = store.getDriveConfig();
+  if (!cfg.endpointUrl.trim() || !cfg.autoSyncOnStart) return;
+  const res = await syncFromGoogleDrive(cfg, store.getCustomSongs());
+  if (!res.ok) return;
+
+  store.replaceCustomSongs(res.songs);
+  store.saveDriveConfig({ lastSyncedAt: new Date().toISOString() });
+
+  if (res.hasAppUpdate) {
+    showAppUpdateNotice({
+      version: res.latestVersion,
+      apkUrl: res.apkUrl,
+      windowsUrl: res.windowsUrl,
+    });
+  } else if (res.added > 0 || res.updated > 0 || res.removed > 0) {
+    updateNotice = {
+      label: `☁️ 구글 드라이브 동기화 완료! (새 곡 +${res.added}, 수정 ${res.updated}, 삭제 ${res.removed})`,
+      actionLabel: '노래함 보기',
+      onAction: () => {
+        updateNotice = null;
+        activeTab = 'mysongs';
+        renderApp();
+      },
+    };
+    if (!activePractice) renderApp();
   }
 }
 
@@ -147,13 +218,32 @@ window.addEventListener(
   { passive: true }
 );
 
-// Register offline PWA Service Worker on HTTPS/localhost
+// Register offline PWA Service Worker and notify on new PWA update
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {
-      // Ignore SW registration errors in local WebView wrappers
-    });
+    navigator.serviceWorker
+      .register('./sw.js')
+      .then((reg) => {
+        reg.addEventListener('updatefound', () => {
+          const worker = reg.installing;
+          if (!worker) return;
+          worker.addEventListener('statechange', () => {
+            if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+              updateNotice = {
+                label: '✨ 피아노톡 새 버전이 준비됐어요!',
+                actionLabel: '🔄 지금 새로고침',
+                onAction: () => window.location.reload(),
+              };
+              if (!activePractice) renderApp();
+            }
+          });
+        });
+      })
+      .catch(() => {
+        // Ignore SW registration errors in local WebView wrappers
+      });
   });
 }
 
 renderApp();
+void runStartupDriveSync();
