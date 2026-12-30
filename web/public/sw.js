@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pianotok-v1';
+const CACHE_NAME = 'pianotok-v2';
 const CORE_ASSETS = [
   './',
   './index.html',

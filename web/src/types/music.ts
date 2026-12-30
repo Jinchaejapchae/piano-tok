@@ -24,7 +24,7 @@ export type Finger = 1 | 2 | 3 | 4 | 5;
 export type ClefMode = 'treble' | 'grand';
 export type SongLicense = 'public-domain' | 'original' | 'user-private';
 export type TimeSignature = '4/4' | '3/4' | '2/4';
-export type StageNumber = 1 | 2 | 3 | 4;
+export type StageNumber = 1 | 2 | 3 | 4 | 5;
 
 export interface NoteEvent {
   id: string;
